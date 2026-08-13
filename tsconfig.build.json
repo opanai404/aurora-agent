@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "declarationMap": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "stripInternal": true
+  },
+  "include": ["src"],
+  "exclude": ["tests", "examples", "scripts", "vitest.config.ts"]
+}

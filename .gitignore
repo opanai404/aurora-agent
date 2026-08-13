@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────
+# AURORA · git ignore rules
+# ─────────────────────────────────────────────────────────────
+
+# Dependencies
+node_modules/
+.bun/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test & coverage output
+.coverage/
+coverage/
+coverage-summary.json
+
+# Runtime state
+.aurora/                  # default checkpoint directory
+.tmp/
+*.log
+npm-debug.log*
+
+# Local environment
+.env
+.env.local
+.env.*.local
+
+# Editor / OS cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~

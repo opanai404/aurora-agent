@@ -1,0 +1,80 @@
+# ─────────────────────────────────────────────────────────────
+# AURORA · CI pipeline
+# ─────────────────────────────────────────────────────────────
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AURORA_TRACING_ENABLED: "false" # keep CI hermetic, no OTLP export attempts
+
+jobs:
+  lint:
+    name: lint · eslint + prettier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.10
+      - name: Install
+        run: bun install
+      - name: ESLint
+        run: bun run lint
+      - name: Prettier
+        run: bun run fmt:check
+
+  typecheck:
+    name: typecheck · tsc --noEmit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.10
+      - name: Install
+        run: bun install
+      - name: Typecheck
+        run: bun run typecheck
+
+  test:
+    name: test · vitest (${{ matrix.os }} / bun ${{ matrix.bun }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        bun: [1.2.2, 1.2.10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun }}
+      - name: Install
+        run: bun install
+      - name: Test
+        run: bun run test
+
+  build:
+    name: build · dist bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.10
+      - name: Install
+        run: bun install
+      - name: Build
+        run: bun run build
+      - name: Assert dist is produced
+        run: test -f dist/index.js && test -f dist/index.d.ts

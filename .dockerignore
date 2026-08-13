@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────
+# AURORA · docker ignore rules
+# ─────────────────────────────────────────────────────────────
+
+.git
+.github
+node_modules
+dist
+.coverage
+.aurora
+tests
+docs
+*.log
+.env
+.env.*
+.DS_Store

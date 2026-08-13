@@ -1,0 +1,12 @@
+# Normalize line endings on checkout regardless of platform.
+* text=auto eol=lf
+
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+
+# Lockfiles that are order-sensitive and should never be merged.
+bun.lock -text

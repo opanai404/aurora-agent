@@ -1,0 +1,14 @@
+# ─────────────────────────────────────────────────────────────
+# AURORA · bun runtime configuration
+# SPDX-License-Identifier: MIT
+# ─────────────────────────────────────────────────────────────
+
+[install]
+  # Keep the install surface small for CI and Docker builds.
+  # bun.lock is generated on the first install and committed from then on.
+  optional = false
+
+[test]
+  # Vitest is the default test runner (see vitest.config.ts); bun test
+  # remains available for quick smoke runs.
+  coverage = true
