@@ -1,6 +1,14 @@
 # Aurora — MCP-native multi-agent orchestration
 
-<p align="center"><img src="assets/logo.svg" width="520" alt="Aurora logo"></p>
+<p align="center"><img src="assets/logo.svg" width="520" alt="Aurora logo">
+
+<p align="center">
+  <a href="https://opanai404.github.io/aurora-agent/"><img src="https://img.shields.io/badge/▶_try_the_live_demo-22D3EE?style=for-the-badge&logoColor=white" alt="Try the live demo"></a>
+</p>
+
+<p align="center">
+  <a href="https://opanai404.github.io/aurora-agent/"><img src="assets/og.png" width="720" alt="aurora-agent demo preview"></a>
+</p></p>
 
 **MCP-native multi-agent orchestration for autonomous systems**
 
