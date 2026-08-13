@@ -1,12 +1,6 @@
 # Aurora — MCP-native multi-agent orchestration
 
-```
- █  █ █ ███ ███ ███  █    ← accent: aurora cyan #22D3EE
-█ █ █ █ █ █ █ █ █ █ █ █
-███ █ █ ██  █ █ ██  ███
-█ █ █ █ █ █ █ █ █ █ █ █
-█ █ ███ █ █ ███ █ █ █ █
-```
+<p align="center"><img src="assets/logo.svg" width="520" alt="Aurora logo"></p>
 
 **MCP-native multi-agent orchestration for autonomous systems**
 

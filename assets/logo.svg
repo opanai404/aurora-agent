@@ -1,0 +1,17 @@
+<svg width="720" height="160" viewBox="0 0 720 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aurora">
+  <defs>
+    <linearGradient id="g" x1="40" y1="30" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="80" height="80" rx="22" fill="#101828" stroke="url(#g)" stroke-width="2"/>
+  <circle cx="64" cy="64" r="7" fill="#22D3EE"/>
+  <circle cx="100" cy="96" r="7" fill="#22D3EE" fill-opacity="0.6"/>
+  <circle cx="98" cy="64" r="7" fill="#22D3EE"/>
+  <g stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7">
+    <line x1="70" y1="68" x2="93" y2="92"/><line x1="105" y1="68" x2="70" y2="92"/>
+    <line x1="72" y1="62" x2="91" y2="62"/>
+  </g>
+  <text x="150" y="88" fill="#F8FAFC" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="44" font-weight="760" letter-spacing="2">AURORA</text>
+  <text x="152" y="118" fill="#8B93A7" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="16">MCP-native multi-agent orchestration</text>
+</svg>
