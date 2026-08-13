@@ -15,9 +15,9 @@ prompt-injected can ask for a tool call the developer never intended.
 
 Please do **not** open a public issue. Report privately:
 
-- Open a [private vulnerability report](https://github.com/hrniu/aurora-agent/security/advisories/new)
+- Open a [private vulnerability report](https://github.com/opanai404/aurora-agent/security/advisories/new)
   on the repository, or
-- Email the maintainers at `security@aurora-agent.dev` with a subject prefixed
+- Email the maintainers at `security@hrniu.dev` with a subject prefixed
   `[aurora-agent]`.
 
 Please include:

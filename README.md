@@ -10,11 +10,11 @@
 
 **MCP-native multi-agent orchestration for autonomous systems**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/hrniu/aurora-agent/ci.yml?style=flat&label=CI&logo=github&logoColor=white&color=22D3EE)](https://github.com/hrniu/aurora-agent/actions)
-[![License](https://img.shields.io/github/license/hrniu/aurora-agent?style=flat&logo=github&logoColor=white&color=22D3EE)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/hrniu/aurora-agent?style=flat&label=version&color=22D3EE)](https://github.com/hrniu/aurora-agent/releases)
-[![Stars](https://img.shields.io/github/stars/hrniu/aurora-agent?style=flat&logo=github&logoColor=white&color=22D3EE)](https://github.com/hrniu/aurora-agent)
-[![Language](https://img.shields.io/github/languages/top/hrniu/aurora-agent?style=flat&logo=typescript&logoColor=white&color=22D3EE)](.)
+[![CI](https://img.shields.io/github/actions/workflow/status/opanai404/aurora-agent/ci.yml?style=flat&label=CI&logo=github&logoColor=white&color=22D3EE)](https://github.com/opanai404/aurora-agent/actions)
+[![License](https://img.shields.io/github/license/opanai404/aurora-agent?style=flat&logo=github&logoColor=white&color=22D3EE)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/opanai404/aurora-agent?style=flat&label=version&color=22D3EE)](https://github.com/opanai404/aurora-agent/releases)
+[![Stars](https://img.shields.io/github/stars/opanai404/aurora-agent?style=flat&logo=github&logoColor=white&color=22D3EE)](https://github.com/opanai404/aurora-agent)
+[![Language](https://img.shields.io/github/languages/top/opanai404/aurora-agent?style=flat&logo=typescript&logoColor=white&color=22D3EE)](.)
 [![Bun](https://img.shields.io/badge/Bun-1.2%2B-22D3EE?style=flat&logo=bun&logoColor=white)](.)
 [![MCP](https://img.shields.io/badge/MCP-native-22D3EE?style=flat)](.)
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-ready-22D3EE?style=flat&logo=opentelemetry&logoColor=white)](.)
@@ -155,15 +155,16 @@ Full walkthroughs live in [docs/getting-started.md](docs/getting-started.md).
 ## Benchmarks
 
 Single-run micro-benchmarks from `scripts/bench.ts` on Apple Silicon (bun
-1.2.10). Illustrative only — measure on your own hardware before quoting.
+1.2.10). Values are raw wall-clock milliseconds as emitted by the script.
+Illustrative only — measure on your own hardware before quoting.
 
 | Benchmark | Setup | Result |
 | --- | --- | --- |
-| DAG throughput, chain of 200 tasks | concurrency 16, no-op executor | ~41k tasks/s |
-| Diamond DAG, 1,000 nodes | concurrency 8, no-op executor | ~19k tasks/s |
-| EventBus publish | 32 listeners, sync | ~1.2M events/s |
-| ToolRegistry invoke | validated local handler | ~0.08 ms/call |
-| CheckpointStore.save | 5,000 task results, atomic rename | ~0.9 ms/save |
+| DAG throughput, chain of 200 tasks | concurrency 16, no-op executor, 10 runs | ~49 ms |
+| Diamond DAG, 1,000 nodes | concurrency 8, no-op executor | ~53 ms |
+| EventBus publish | 1,000,000 events, 32 listeners | ~833 ms |
+| ToolRegistry invoke | 50,000 calls, validated local handler | ~4,000 ms |
+| CheckpointStore.save | 5,000 task results, 20 saves | ~18 ms |
 
 ## Project layout
 
@@ -183,7 +184,7 @@ aurora-agent/
 │   └── stream/             # async-stream helpers + bounded queue
 ├── tests/                  # vitest: unit + integration suites
 ├── examples/               # dag-pipeline.ts, sse-gateway.ts
-├── docs/                   # architecture, getting-started, design, observability
+├── docs/                   # architecture, getting-started, design, observability, api/reference
 ├── scripts/                # build.ts, bench.ts
 ├── .github/workflows/      # matrix CI (lint / typecheck / test / build)
 ├── Dockerfile · .dockerignore
@@ -212,4 +213,4 @@ applies to all interaction.
 
 ## License
 
-MIT © 2026 [hrniu](https://github.com/hrniu). See [LICENSE](LICENSE).
+MIT © 2026 [hrniu](https://github.com/opanai404). See [LICENSE](LICENSE).

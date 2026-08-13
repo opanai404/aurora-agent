@@ -10,3 +10,4 @@ Makefile text eol=lf
 
 # Lockfiles that are order-sensitive and should never be merged.
 bun.lock -text
+bun.lockb -text

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 // ─────────────────────────────────────────────────────────────
 
-import type { AuroraEvent, NodeId, RunId, SchedulerEvent, TaskResult } from "../types.js";
+import type { NodeId, RunId, SchedulerEvent, TaskResult } from "../types.js";
 import { newRunId } from "../types.js";
 import {
   AuroraError,
@@ -16,7 +16,6 @@ import {
 import { Graph } from "./graph.js";
 import { Task } from "./task.js";
 import { BoundedQueue } from "../stream/stream.js";
-import type { EventBus } from "../events/bus.js";
 import type { CheckpointStore } from "../checkpoint/checkpoint.js";
 import { snapshotRun } from "../checkpoint/checkpoint.js";
 import { AuroraSemConv, type AuroraTracer } from "../otel/tracing.js";
@@ -27,8 +26,6 @@ export interface ExecutionContext {
   /** 1-based attempt counter (1 for the first execution). */
   readonly attempt: number;
   readonly signal?: AbortSignal;
-  /** Convenience bus for streaming intermediate events to consumers. */
-  readonly bus?: EventBus<AuroraEvent>;
   readonly metadata?: ReadonlyMap<string, string>;
 }
 
@@ -315,7 +312,7 @@ export class Scheduler {
 
       try {
         const output = await this.withTimeout(timeoutMs, () =>
-          this.withSpan(task, runId, () => this.options.executor(task, context)),
+          this.withSpan(task, runId, attempts, () => this.options.executor(task, context)),
         );
         const finishedAt = performance.now();
         const result: TaskResult = {
@@ -386,6 +383,7 @@ export class Scheduler {
   private async withSpan(
     task: Task,
     runId: RunId,
+    attempt: number,
     fn: () => Promise<unknown>,
   ): Promise<unknown> {
     const tracer = this.options.tracer;
@@ -396,9 +394,8 @@ export class Scheduler {
         // Task metadata rides verbatim onto the span (see docs/observability.md);
         // the reserved aurora.* keys below are declared last so they always win.
         ...(task.spec.metadata ?? {}),
-        [AuroraSemConv.TASK_ID]: task.id,
-        [AuroraSemConv.TASK_NAME]: task.spec.name,
-        [AuroraSemConv.RUN_ID]: runId,
+        ...tracer.taskAttributes(runId, task.id, task.spec.name),
+        [AuroraSemConv.TASK_ATTEMPT]: attempt,
       },
       fn,
     );
