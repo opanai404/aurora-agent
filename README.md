@@ -10,6 +10,7 @@
 
 **MCP-native multi-agent orchestration for autonomous systems**
 
+[![Live demo](https://img.shields.io/badge/live_demo-DAG_viewer-22D3EE?style=flat&logoColor=white)](https://opanai404.github.io/aurora-agent/)
 [![License](https://img.shields.io/github/license/opanai404/aurora-agent?style=flat&logo=github&logoColor=white&color=22D3EE)](LICENSE)
 [![Version](https://img.shields.io/github/v/release/opanai404/aurora-agent?style=flat&label=version&color=22D3EE)](https://github.com/opanai404/aurora-agent/releases)
 [![Language](https://img.shields.io/github/languages/top/opanai404/aurora-agent?style=flat&logo=typescript&logoColor=white&color=22D3EE)](.)
