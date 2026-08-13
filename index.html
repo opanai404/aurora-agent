@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aurora — agent orchestration DAG</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#05070d; }
+  body { font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; }
+  canvas { display:block; width:100vw; height:100vh; }
+  #hud { position:fixed; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; padding:20px 24px; }
+  .row { display:flex; justify-content:space-between; align-items:flex-start; }
+  .brand h1 { font-size:15px; font-weight:700; letter-spacing:.35em; color:#22d3ee; text-transform:uppercase; text-shadow:0 0 18px rgba(34,211,238,.5); }
+  .brand .sub { font-size:11px; color:#7d8698; letter-spacing:.08em; margin-top:5px; }
+  .panel { pointer-events:auto; background:rgba(16,24,40,.72); border:1px solid rgba(34,211,238,.25); border-radius:14px; padding:14px 16px; backdrop-filter:blur(10px); min-width:250px; }
+  .panel .lbl { font-size:10px; letter-spacing:.2em; color:#7d8698; text-transform:uppercase; margin-bottom:8px; }
+  .panel .stat { font-size:13px; color:#c8cfdc; line-height:1.7; }
+  .panel .stat b { color:#22d3ee; font-weight:600; font-size:16px; }
+  .btn { pointer-events:auto; font:inherit; font-size:12px; letter-spacing:.05em; color:#05070d; background:#22d3ee; border:none; border-radius:10px; padding:9px 18px; cursor:pointer; font-weight:700; }
+  .btn.off { background:rgba(34,211,238,.15); color:#22d3ee; }
+  .hint { font-size:11px; color:#7d8698; letter-spacing:.04em; }
+  .hint span { color:#c8cfdc; }
+  .badge { position:fixed; right:24px; bottom:20px; font-size:11px; color:#22d3ee; text-decoration:none; border:1px solid rgba(34,211,238,.35); border-radius:20px; padding:6px 14px; letter-spacing:.05em; }
+  #inspector { position:fixed; left:24px; top:50%; transform:translateY(-50%); display:none; pointer-events:auto; background:rgba(16,24,40,.85); border:1px solid rgba(34,211,238,.3); border-radius:14px; padding:16px 18px; backdrop-filter:blur(10px); min-width:200px; }
+  #inspector .name { font-size:15px; font-weight:700; color:#f8fafc; }
+  #inspector .role { font-size:11px; color:#22d3ee; letter-spacing:.05em; margin-top:3px; }
+  #inspector .m { font-size:12px; color:#9aa3b5; margin-top:10px; line-height:1.8; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="row">
+    <div class="brand"><h1>Aurora</h1><div class="sub">MCP-native multi-agent orchestration · live DAG</div></div>
+    <div class="panel">
+      <div class="lbl">fleet stats</div>
+      <div class="stat">agents <b id="agents">8</b> · tasks <b id="tasks">0</b></div>
+      <div class="stat">throughput <b id="tps">0</b> tasks/s</div>
+    </div>
+  </div>
+  <div class="row" style="align-items:flex-end">
+    <div class="hint"><span>click</span> inspect agent · <span>space</span> run / pause</div>
+    <button class="btn" id="toggle">pause</button>
+  </div>
+</div>
+<a class="badge" href="https://github.com/opanai404/aurora-agent">view source →</a>
+<div id="inspector"></div>
+
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W,H,DPR; const rz=()=>{DPR=Math.min(devicePixelRatio,2); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';}; rz(); addEventListener('resize',rz);
+
+// ---- agents (DAG) ----
+const A=(id,x,y,label,role,color)=>({id,x,y,label,role,color,count:0,done:0});
+const agents=[
+  A('orchestrator',.5,.1,'Orchestrator','entry · dispatch','#22d3ee'),
+  A('planner',.3,.3,'Planner','plan · decompose','#67e8f9'),
+  A('researcher',.7,.3,'Researcher','RAG · tool calls','#a5f3fc'),
+  A('coder',.3,.5,'Coder','generate · edit','#34d399'),
+  A('reviewer',.7,.5,'Reviewer','critique · approve','#a7f3d0'),
+  A('tester',.5,.7,'Tester','verify · e2e','#fbbf24'),
+  A('deployer',.5,.86,'Deployer','ship · rollout','#f472b6'),
+  A('reporter',.5,.95,'Reporter','summarize · trace','#c4b5fd'),
+];
+const edges=[
+  ['orchestrator','planner'],['orchestrator','researcher'],
+  ['planner','coder'],['researcher','coder'],['researcher','reviewer'],
+  ['coder','tester'],['reviewer','tester'],
+  ['tester','deployer'],['deployer','reporter'],
+];
+const byId=Object.fromEntries(agents.map(a=>[a.id,a]));
+const pos=a=>({x:a.x*innerWidth,y:a.y*innerHeight});
+
+// ---- simulation ----
+let running=true, tasks=0, tps=0, window=0, lastT=performance.now();
+const flows=[]; // task particles: {edge, t, dur}
+const spawn=()=>{ const e=edges[Math.floor(Math.random()*edges.length)]; flows.push({edge:e,t:0,dur:0.6+Math.random()*0.7}); byId[e[0]].count++; };
+setInterval(()=>{ if(running){ spawn(); spawn(); } }, 500);
+setInterval(()=>{ if(running){ tasks+=Math.floor(Math.random()*4)+1; } document.getElementById('tasks').textContent=tasks; }, 1000);
+setInterval(()=>{ const n=performance.now(); const dt=(n-lastT)/1000; lastT=n; window+=dt; tps=Math.round((tasks/ (window||1))*100)/100 || 0; document.getElementById('tps').textContent=tps; }, 500);
+
+document.getElementById('toggle').onclick=()=>{ running=!running; const b=document.getElementById('toggle'); b.textContent=running?'pause':'run'; b.classList.toggle('off',!running); };
+addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); document.getElementById('toggle').click(); } });
+
+// ---- inspector ----
+let selected=null;
+cv.addEventListener('click',e=>{
+  const p={x:e.clientX,y:e.clientY};
+  selected=agents.find(a=>{ const q=pos(a); return Math.hypot(q.x-p.x,q.y-p.y)<46; })||null;
+  const ins=document.getElementById('inspector');
+  if(selected){ ins.style.display='block'; ins.innerHTML=`<div class="name">${selected.label}</div><div class="role">${selected.role}</div><div class="m">tasks dispatched <b style="color:#22d3ee">${selected.count}</b><br/>state <b style="color:#34d399">${running?'active':'idle'}</b></div>`; }
+  else ins.style.display='none';
+});
+
+// ---- render ----
+function tick(){
+  ctx.clearRect(0,0,W,H); ctx.setTransform(DPR,0,0,DPR,0,0);
+  const w=innerWidth,h=innerHeight;
+
+  // grid
+  ctx.strokeStyle='rgba(34,211,238,0.04)'; ctx.lineWidth=1;
+  for(let x=0;x<w;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<h;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+  // edges (bezier)
+  for(const [s,t] of edges){ const a=pos(byId[s]), b=pos(byId[t]); const mx=(a.x+b.x)/2;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.bezierCurveTo(mx,a.y,mx,b.y,b.x,b.y); ctx.strokeStyle='rgba(34,211,238,0.15)'; ctx.lineWidth=1.5; ctx.stroke(); }
+
+  // task particles
+  const dt=0.016; for(let i=flows.length-1;i>=0;i--){ const f=flows[i]; f.t+=dt/f.dur; if(f.t>=1){ byId[f.edge[1]].count++; flows.splice(i,1); continue; }
+    const a=pos(byId[f.edge[0]]), b=pos(byId[f.edge[1]]); const mx=(a.x+b.x)/2;
+    const x=(1-f.t)*(1-f.t)*a.x+2*(1-f.t)*f.t*mx+f.t*f.t*b.x;
+    const y=(1-f.t)*(1-f.t)*a.y+2*(1-f.t)*f.t*mx+f.t*f.t*b.y;
+    ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fillStyle='#22d3ee'; ctx.shadowColor='#22d3ee'; ctx.shadowBlur=8; ctx.fill(); ctx.shadowBlur=0; }
+
+  // nodes
+  for(const a of agents){ const p=pos(a); const sel=selected===a;
+    ctx.beginPath(); ctx.roundRect(p.x-52,p.y-20,104,40,10);
+    ctx.fillStyle= sel?'rgba(34,211,238,0.18)':'rgba(16,24,40,0.8)'; ctx.fill();
+    ctx.strokeStyle= sel?a.color:'rgba(34,211,238,0.35)'; ctx.lineWidth= sel?2:1; ctx.stroke();
+    ctx.fillStyle=a.color; ctx.font='700 12px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.fillText(a.label,p.x,p.y-3);
+    ctx.fillStyle='#7d8698'; ctx.font='10px ui-monospace,Menlo,monospace'; ctx.fillText(a.role,p.x,p.y+12);
+    ctx.fillStyle='#e8ebf2'; ctx.font='700 11px ui-monospace,Menlo,monospace'; ctx.fillText(a.count,p.x+52+12,p.y+4);
+  }
+
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
